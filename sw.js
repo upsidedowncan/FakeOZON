@@ -35,21 +35,28 @@ self.addEventListener('activate', function(event) {
 
 // Перехват запросов
 self.addEventListener('fetch', function(event) {
-    // Блокируем все запросы и показываем ошибку
     event.respondWith(
-        new Response(
-            JSON.stringify({
-                error: 'Service temporarily unavailable',
-                message: 'OZON service is currently experiencing issues'
-            }),
-            {
-                status: 503,
-                statusText: 'Service Unavailable',
-                headers: {
-                    'Content-Type': 'application/json'
+        caches.match(event.request)
+            .then(function(response) {
+                if (response) {
+                    return response;
                 }
-            }
-        )
+                return fetch(event.request).catch(function() {
+                    return new Response(
+                        JSON.stringify({
+                            error: 'Service temporarily unavailable',
+                            message: 'OZON service is currently experiencing issues'
+                        }),
+                        {
+                            status: 503,
+                            statusText: 'Service Unavailable',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            }
+                        }
+                    );
+                });
+            })
     );
 });
 
